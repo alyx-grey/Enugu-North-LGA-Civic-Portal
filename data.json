@@ -1,0 +1,54 @@
+{
+  "tickets": [
+    {
+      "id": "EN-501",
+      "ward": "Independence Layout",
+      "priority": "Normal",
+      "phone": "",
+      "details": "Streetlight fault near Bisalla Road",
+      "status": "Dispatched"
+    }
+  ],
+  "comments": {
+    "n1": [
+      {
+        "name": "Ada N.",
+        "text": "Is the diversion open to okada riders too?",
+        "date": "13 Dec"
+      },
+      {
+        "name": "Emeka I.",
+        "text": "Thank you for the early notice. Our street is on the route.",
+        "date": "13 Dec"
+      }
+    ],
+    "n2": [
+      {
+        "name": "Ngozi E.",
+        "text": "Will the town hall have an Igbo interpreter?",
+        "date": "14 Dec"
+      }
+    ],
+    "n3": [
+      {
+        "name": "Musa D.",
+        "text": "Does the surcharge waiver cover shops that renewed late last year?",
+        "date": "11 Dec"
+      }
+    ],
+    "ev-2026-12-19": [
+      {
+        "name": "Chika N.",
+        "text": "I'll bring the list of broken streetlights on our street.",
+        "date": "14 Dec"
+      }
+    ],
+    "ev-2027-01-16": [
+      {
+        "name": "Adaeze U.",
+        "text": "Do we need to bring the card or a birth certificate too?",
+        "date": "12 Dec"
+      }
+    ]
+  }
+}

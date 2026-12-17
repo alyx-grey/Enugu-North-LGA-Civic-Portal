@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10b981">
+  <title>Enugu North LGA · Civic Portal</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button id="menuToggle" class="menu-btn" aria-controls="sidebar" aria-expanded="false" aria-label="Toggle menu">
+    <span class="lines"><i></i><i></i><i></i></span>
+    <b data-i18n="menu">Menu</b>
+  </button>
+
+  <a class="brand" href="#overview" data-view="overview">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="10"/>
+      <path class="mark" d="M20 8L30 12.5V21C30 27.6 25.7 32.1 20 33.5C14.3 32.1 10 27.6 10 21V12.5Z"/>
+      <path class="tick" d="M15.5 20.5l3 3 6.5-6.5" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>
+      <strong>Enugu North</strong>
+      <small>LGA Civic Portal</small>
+    </span>
+  </a>
+
+  <div class="top-right">
+    <a class="chip accent report" href="#desk" data-view="desk">Report an issue</a>
+    <div class="lang" role="group" aria-label="Language">
+      <button data-lang="en">EN</button>
+      <button data-lang="ig">IGB</button>
+      <button data-lang="pcm">PCM</button>
+    </div>
+    <button id="themeBtn" class="chip">Light</button>
+    <button id="installBtn" class="chip accent" hidden>Install app</button>
+    <span id="openStatus" class="chip status">Checking…</span>
+    <span class="sos mono">112</span>
+  </div>
+</header>
+
+<div class="layout">
+
+  <aside id="sidebar" class="sidebar" aria-label="Menu">
+    <div class="side-head">
+      <span class="kicker">Menu</span>
+      <button id="menuClose" class="menu-btn icon" aria-label="Close menu">
+        <span class="lines"><i></i><i></i><i></i></span>
+      </button>
+    </div>
+
+    <input id="search" type="search" placeholder="Search services, wards, notices">
+
+    <nav class="side-nav">
+      <button class="side-item" data-view="overview">Overview</button>
+      <button class="side-item" data-view="services">Public Services</button>
+      <button class="side-item" data-view="wards">Wards &amp; Map</button>
+      <button class="side-item" data-view="notices">Announcements</button>
+      <button class="side-item" data-view="desk">Contacts &amp; Tickets</button>
+    </nav>
+
+    <div class="sos-card">
+      <span class="kicker">EMERGENCY</span>
+      <strong class="mono">112</strong>
+      <small>Police · Fire · Ambulance, 24 hours</small>
+    </div>
+  </aside>
+
+  <div id="scrim" class="scrim"></div>
+
+  <main class="main">
+
+    <section id="overview" class="view active">
+      <div class="hero">
+        <span class="kicker">ENUGU NORTH LOCAL GOVERNMENT</span>
+        <h1>Public services, ward schedules, and live updates.</h1>
+        <p>Check document requirements, find your nearest service office, track a ticket by reference, or switch language anytime.</p>
+        <div class="btns">
+          <button class="btn primary" data-view="services">Explore services</button>
+          <button class="btn" data-view="wards">Find a service office</button>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="card"><span class="kicker">WARDS COVERED</span><b id="kpiWards">0</b><small>Schedules by neighbourhood</small></div>
+        <div class="card"><span class="kicker">SECRETARIAT HOURS</span><b>8:00 a.m. – 4:00 p.m.</b><small>Monday to Friday</small></div>
+        <div class="card"><span class="kicker">YOUR TICKETS</span><b id="kpiTickets">0</b><small>Saved on this device</small></div>
+      </div>
+
+      <div class="row-between">
+        <h2>Upcoming events</h2>
+        <button class="link" data-view="notices">All events</button>
+      </div>
+      <div id="eventsPreview" class="cards"></div>
+
+      <div class="row-between">
+        <h2>Quick contacts</h2>
+        <button class="link" data-view="desk">All contacts</button>
+      </div>
+      <div id="quickContacts" class="card"></div>
+
+      <div class="row-between">
+        <h2>Latest announcements</h2>
+        <button class="link" data-view="notices">View all</button>
+      </div>
+      <div id="latest" class="cards"></div>
+    </section>
+
+    <section id="services" class="view">
+      <div class="head">
+        <span class="kicker">CATALOGUE</span>
+        <h1>Public services</h1>
+        <p>Select a service to see the fee, turnaround, desk, document checklist, and online payment.</p>
+      </div>
+      <div id="serviceGrid" class="cards"></div>
+    </section>
+
+    <section id="wards" class="view">
+      <div class="head">
+        <span class="kicker">NEIGHBOURHOOD</span>
+        <h1>Wards &amp; office map</h1>
+        <p>Choose your ward to see waste collection, the nearest health post, your councillor, and the office on the map.</p>
+      </div>
+      <div id="wardPills" class="pills"></div>
+      <div id="wardInfo" class="tiles"></div>
+
+      <div class="card map-card">
+        <div class="map-head">
+          <div>
+            <span class="kicker">FIND A SERVICE OFFICE</span>
+            <h2 id="officeName"></h2>
+            <small id="officeAddr"></small>
+          </div>
+          <div class="map-actions">
+            <button id="locateBtn" class="btn" type="button">Use my location</button>
+            <a id="mapLink" class="btn primary" href="#" target="_blank" rel="noopener">Get directions</a>
+          </div>
+        </div>
+        <div id="map" class="map" role="region" aria-label="Map of service offices"></div>
+        <p id="mapFallback" class="muted" hidden>The map could not load. Check your internet connection and refresh.</p>
+        <p id="nearest" class="muted"></p>
+      </div>
+    </section>
+
+    <section id="notices" class="view">
+      <div class="head">
+        <span class="kicker">BULLETINS</span>
+        <h1>Announcements &amp; events</h1>
+        <p>See upcoming events, filter announcements by urgency, or search by keyword. Residents can comment on announcements.</p>
+      </div>
+
+      <div class="row-between" style="margin-top:0">
+        <h2>Upcoming events</h2>
+      </div>
+      <div id="eventGrid" class="cards"></div>
+
+      <div class="row-between">
+        <h2>Announcements</h2>
+      </div>
+      <div id="catPills" class="pills">
+        <button class="pill active" data-cat="all">All</button>
+        <button class="pill" data-cat="alert">Alerts</button>
+        <button class="pill" data-cat="event">Town halls</button>
+        <button class="pill" data-cat="notice">Permits</button>
+      </div>
+      <div id="noticeGrid" class="cards"></div>
+    </section>
+
+    <section id="desk" class="view">
+      <div class="head">
+        <span class="kicker">HELPDESK</span>
+        <h1>Contacts &amp; tickets</h1>
+        <p>Call a department, track a ticket by reference, or log a new issue.</p>
+      </div>
+
+      <div class="two">
+        <div class="stack">
+          <div class="card">
+            <span class="kicker">TICKET LOOKUP</span>
+            <h2>Track a ticket</h2>
+            <form id="trackForm" class="track">
+              <input id="trackInput" placeholder="e.g. EN-501" aria-label="Ticket reference">
+              <button class="btn primary" type="submit">Track</button>
+            </form>
+            <div id="trackResult" class="result"></div>
+          </div>
+
+          <div class="card">
+            <span class="kicker">DIRECTORY</span>
+            <h2>Department lines</h2>
+            <div id="contactList" class="rows"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between" style="margin:0">
+            <div>
+              <span class="kicker">CITIZEN DESK</span>
+              <h2>Log an issue</h2>
+            </div>
+          </div>
+
+          <form id="ticketForm" class="form" novalidate>
+            <div class="two-col">
+              <label>Full name <input id="tName" autocomplete="name"></label>
+              <label>Ward <select id="tWard"></select></label>
+            </div>
+            <div class="two-col">
+              <label>Priority
+                <select id="tPriority">
+                  <option value="Normal">Normal inquiry</option>
+                  <option value="Urgent">Urgent (burst pipe, downed line, flooding)</option>
+                </select>
+              </label>
+              <label>Phone (optional) <input id="tPhone" type="tel" autocomplete="tel"></label>
+            </div>
+            <label>Details <textarea id="tDetails" rows="3" placeholder="Street, landmark, and what is happening"></textarea></label>
+            <button class="btn primary block" type="submit">Submit and get reference ID</button>
+          </form>
+
+          <div class="row-between" style="margin:22px 0 10px">
+            <span class="kicker" style="margin:0">LOGGED TICKETS</span>
+            <span id="ticketCount" class="tag">0</span>
+          </div>
+          <div id="ticketFilters" class="pills">
+            <button class="pill active" data-filter="All">All</button>
+            <button class="pill" data-filter="Logged">Logged</button>
+            <button class="pill" data-filter="Dispatched">Dispatched</button>
+          </div>
+          <div id="ticketList" class="rows"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer class="site-footer">
+  <div class="foot-grid">
+    <div>
+      <b>Enugu North Local Government</b>
+      <small>Secretariat, Independence Layout, Enugu</small>
+      <small>Monday to Friday · 8:00 a.m. – 4:00 p.m.</small>
+    </div>
+    <div>
+      <b>Contacts</b>
+      <small>Emergency: 112 (24 hours)</small>
+      <small>Works &amp; roads: +234 809 220 4100</small>
+      <small>Civil registry: +234 809 220 4112</small>
+    </div>
+    <div>
+      <b>Help</b>
+      <button class="link" data-view="desk">Contacts &amp; Tickets</button>
+      <button id="openPrivacy" class="link" type="button">Privacy statement</button>
+    </div>
+  </div>
+  <p class="copy">© 2026 Enugu North Local Government. All rights reserved.</p>
+</footer>
+
+<dialog id="privacyDlg" class="privacy" aria-labelledby="privTitle">
+  <div class="privacy-inner">
+    <div class="drawer-head">
+      <div>
+        <span class="kicker">LEGAL</span>
+        <h2 id="privTitle">Privacy statement</h2>
+      </div>
+      <button id="closePrivacy" class="icon-btn" type="button" aria-label="Close">×</button>
+    </div>
+
+    <div class="privacy-body">
+      <p>Enugu North Local Government runs this portal to publish public services, ward schedules, and announcements, and to take complaints from residents.</p>
+
+      <h3>What we collect</h3>
+      <p>When you log an issue or post a comment, we keep the name, ward, phone number (if you give one), and the message you write. Ticket tracking uses the reference number you receive.</p>
+
+      <h3>Where it is kept</h3>
+      <p>Tickets and comments are saved on the portal's server. Language, theme, and checklist progress are saved only on this device. Clearing your browser data removes the device copy, but not what was already sent to the server. To remove a ticket or comment from the server, contact the council.</p>
+
+      <h3>Your choices</h3>
+      <p>Turn off anything you do not want stored. Turning a choice off also removes that data from this device.</p>
+
+      <label class="toggle">
+        <span><b>Language and theme</b><small>Remember your language and light or dark mode.</small></span>
+        <input type="checkbox" data-consent="prefs">
+      </label>
+      <label class="toggle">
+        <span><b>Save tickets</b><small>Keep the tickets you log so you can track them later.</small></span>
+        <input type="checkbox" data-consent="tickets">
+      </label>
+      <label class="toggle">
+        <span><b>Save checklist progress</b><small>Remember which documents you have ticked.</small></span>
+        <input type="checkbox" data-consent="checks">
+      </label>
+      <label class="toggle">
+        <span><b>Save comments</b><small>Keep comments you post on announcements.</small></span>
+        <input type="checkbox" data-consent="comments">
+      </label>
+
+      <h3>Your rights</h3>
+      <p>Under the Nigeria Data Protection Act 2023, you can ask to see, correct, or delete your personal data. Contact the council's Data Protection Officer at [address to be confirmed].</p>
+      <p>Last updated: [date to be confirmed by the council].</p>
+    </div>
+
+    <div class="privacy-actions">
+      <button id="wipeData" class="btn" type="button">Delete my data on this device</button>
+      <button id="saveConsent" class="btn primary" type="button">Save choices</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="drawerBg" class="drawer-bg" hidden></div>
+<aside id="drawer" class="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div>
+      <span id="dTag" class="tag"></span>
+      <h2 id="dTitle"></h2>
+    </div>
+    <button id="dClose" class="icon-btn no-print" aria-label="Close">×</button>
+  </div>
+  <div id="dBody" class="drawer-body"></div>
+  <div class="drawer-actions no-print">
+    <button id="dPrint" class="btn">Print checklist</button>
+    <a id="dPay" class="btn primary" href="#" target="_blank" rel="noopener">Pay fee online</a>
+  </div>
+</aside>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
